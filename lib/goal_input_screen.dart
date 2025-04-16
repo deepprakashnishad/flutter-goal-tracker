@@ -1,10 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:goal_tracker/utils/app_config.dart';
 import 'package:http/http.dart' as http;
-
 import 'follow_up_question_screen.dart';
-
 class GoalInputScreen extends StatefulWidget {
   @override
   _GoalInputScreenState createState() => _GoalInputScreenState();
@@ -12,19 +11,39 @@ class GoalInputScreen extends StatefulWidget {
 
 class _GoalInputScreenState extends State<GoalInputScreen> {
   final TextEditingController _goalController = TextEditingController();
+  final TextEditingController _daysController = TextEditingController();
+  final TextEditingController _dailyTimeController = TextEditingController();
+  bool _isSubmitting = false;
 
   void _submitGoal() async {
     final goalText = _goalController.text.trim();
-    final url = Uri.parse('http://192.168.1.10:1337/focusmint/question-generator');
+    String days = _daysController.text.trim();
+    String dailyTime = _dailyTimeController.text.trim();
+
+    if (days.isEmpty || dailyTime.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Please fill in both fields")),
+      );
+      return;
+    }
+
+    print("📅 Days to achieve goal: $days");
+    print("🕒 Time per day: $dailyTime");
+
+    final url = Uri.parse('$baseUrl/focusmint/question-generator');
 
     try {
       final response = await http.post(
         url,
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiI2N2UyMjJhN2UzMzU0NDE1NjU5ZjcyY2YiLCJpYXQiOjE3NDQ3MTQ5NzQsImV4cCI6MTgzMTExNDk3NH0.m0SSBeBbGf5qj6bPVkOQQpjrML39q2qzK8eTfY-L1IM'
+          'Authorization': bearerToken
         },
-        body: json.encode({'goal': goalText}),
+        body: json.encode({
+          'goal': goalText,
+          'days': days,
+          'dailyTime': dailyTime
+        }),
       );
 
       if (response.statusCode == 200) {
@@ -70,6 +89,30 @@ class _GoalInputScreenState extends State<GoalInputScreen> {
               decoration: InputDecoration(
                 hintText: 'E.g., I want to learn Flutter in 3 months',
                 border: OutlineInputBorder(),
+              ),
+            ),
+            Text("📅 In how many days do you want to achieve your goal?",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            SizedBox(height: 8),
+            TextField(
+              controller: _daysController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(),
+                hintText: "e.g. 90",
+              ),
+            ),
+            SizedBox(height: 24),
+
+            Text("🕒 How much time can you give each day?",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            SizedBox(height: 8),
+            TextField(
+              controller: _dailyTimeController,
+              keyboardType: TextInputType.text,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(),
+                hintText: "e.g. 2 hours",
               ),
             ),
             SizedBox(height: 20),

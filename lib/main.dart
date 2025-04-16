@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'goal_input_screen.dart'; // ✅ import the new screen
+import 'goal_input_screen.dart';
+import 'goal_task_screen.dart'; // ✅ import the new screen
 
 void main() {
   runApp(GoalTrackerApp());

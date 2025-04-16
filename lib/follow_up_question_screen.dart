@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:goal_tracker/utils/app_config.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+import 'final_summary_screen.dart';
+final String submitApiUrl = '$baseUrl/focusmint/submit-answers';
 
 class FollowUpQuestionScreen extends StatefulWidget {
   final String goalText;
@@ -14,6 +20,40 @@ class FollowUpQuestionScreen extends StatefulWidget {
 }
 
 class _FollowUpQuestionScreenState extends State<FollowUpQuestionScreen> {
+  bool isSubmitting = false;
+  void _nextQuestion() {
+    String answer = selectedOption == 'Custom'
+        ? customController.text.trim()
+        : selectedOption ?? '';
+
+    // Check if an answer is provided
+    if (answer.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Please select or enter an answer.')),
+      );
+      return;
+    }
+
+    // Add the current answer to the list
+    List<Map<String, String>> answers = [];
+    answers.add({
+      'question': widget.questions[currentQuestionIndex]['question'],
+      'answer': answer,
+    });
+    // If it's the last question, submit the answers
+    if (currentQuestionIndex == widget.questions.length-1) {
+      _submitAnswers();
+      return;
+    }
+
+    // Move to the next question
+    setState(() {
+      selectedOption = null;
+      customController.clear();
+      currentQuestionIndex++;
+    });
+  }
+
   int currentQuestionIndex = 0;
   Map<String, dynamic> answers = {};
   String? selectedOption;
@@ -21,34 +61,70 @@ class _FollowUpQuestionScreenState extends State<FollowUpQuestionScreen> {
 
   List<Map<String, dynamic>> get questions => widget.questions;
 
-  void _submitAnswer() {
-    final question = questions[currentQuestionIndex]['question'];
-    final isCustom = selectedOption == 'Custom';
-    final answer = isCustom ? customController.text.trim() : selectedOption;
+  Future<void> _submitAnswers() async {
+    setState(() {
+      isSubmitting = true;
+    });
 
-    if (answer == null || answer.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please provide an answer')),
+    String submitApiUrl = '$baseUrl/focusmint/submit-answers';
+
+    try {
+      final response = await http.post(
+        Uri.parse(submitApiUrl),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': bearerToken
+        },
+        body: json.encode({
+          'goal': widget.goalText,
+          'answers': answers,
+        }),
       );
-      return;
-    }
 
-    answers[question] = answer;
-
-    if (currentQuestionIndex < questions.length - 1) {
+      if (response.statusCode == 200) {
+        Map<String, dynamic> data = json.decode(response.body);
+        if(!data['success']){
+          print("Failed from server");
+          return;
+        }
+        data = data['data'];
+        if (data['status'] == 'need_more_info') {
+          // If more info is needed, show the next set of questions
+          setState(() {
+            selectedOption = null;
+            widget.questions.addAll(List<Map<String, dynamic>>.from(data['follow_up_questions']));
+            isSubmitting = false;
+            customController.clear();
+            currentQuestionIndex++;
+          });
+        } else {
+          // Done, show final screen or summary
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => FinalSummaryScreen(
+                summary: data['summary'],
+              ),
+            ),
+          );
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('❌ Submission failed.')),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('⚠️ Error submitting answers: $e')),
+      );
+    } finally {
       setState(() {
-        currentQuestionIndex++;
-        selectedOption = null;
-        customController.clear();
+        isSubmitting = false;
       });
-    } else {
-      print('✅ All Answers: $answers');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('All questions completed!')),
-      );
-      // TODO: Navigate to next screen or send answers to backend
     }
   }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -99,12 +175,17 @@ class _FollowUpQuestionScreenState extends State<FollowUpQuestionScreen> {
 
             SizedBox(height: 20),
             ElevatedButton(
-              onPressed: _submitAnswer,
-              child: Text(currentQuestionIndex == questions.length - 1 ? 'Finish' : 'Next'),
+              onPressed: _nextQuestion, // ✅ this is the working function
+              child: Text(currentQuestionIndex == widget.questions.length - 1
+                  ? 'Submit'
+                  : 'Next'),
             ),
+
           ],
         ),
       ),
     );
   }
 }
+
+
