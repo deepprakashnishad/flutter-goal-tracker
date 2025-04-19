@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:goal_tracker/utils/app_config.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:goal_tracker/GoalDetailsScreen.dart';
 
 class GoalSummaryScreen extends StatefulWidget {
   final Map<String, dynamic> summaryData;
 
-  const GoalSummaryScreen({Key? key, required this.summaryData}) : super(key: key);
+  const GoalSummaryScreen({
+    Key? key,
+    required this.summaryData,
+  }) : super(key: key); // ✅ Constructor now correct
 
   @override
   State<GoalSummaryScreen> createState() => _GoalSummaryScreenState();
@@ -20,32 +25,33 @@ class _GoalSummaryScreenState extends State<GoalSummaryScreen> {
       _isSubmitting = true;
     });
 
-    // Final data to send
-    Map<String, dynamic> submission = {
-      "summary": widget.summaryData,
-      "additional_info": _additionalInfoController.text,
-    };
-
     try {
       final response = await http.post(
-        Uri.parse('http://192.168.1.10:1337/focusmint/submit-summary'),
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode(submission),
+        Uri.parse('$baseUrl/focusmint/goal-planner'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': bearerToken,
+        },
+        body: json.encode({
+          'goal': widget.summaryData['goal'],
+          'summary': widget.summaryData,
+          'additional_info': _additionalInfoController.text,
+        }),
       );
 
       if (response.statusCode == 200) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Summary submitted successfully!")),
+          SnackBar(content: Text("✅ Summary submitted successfully!")),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Failed to submit summary")),
+          SnackBar(content: Text("❌ Failed to submit summary")),
         );
       }
     } catch (e) {
-      print(e);
+      print("Submission error: $e");
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error submitting")),
+        SnackBar(content: Text("⚠️ Error submitting summary")),
       );
     }
 
@@ -60,7 +66,7 @@ class _GoalSummaryScreenState extends State<GoalSummaryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: TextStyle(fontWeight: FontWeight.bold)),
+          Text(title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
           SizedBox(height: 4),
           Text(content),
         ],
@@ -76,9 +82,9 @@ class _GoalSummaryScreenState extends State<GoalSummaryScreen> {
       appBar: AppBar(
         title: Text("Goal Summary"),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
+      body: SafeArea(
         child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -104,10 +110,24 @@ class _GoalSummaryScreenState extends State<GoalSummaryScreen> {
               SizedBox(height: 20),
               _isSubmitting
                   ? Center(child: CircularProgressIndicator())
-                  : ElevatedButton(
-                onPressed: _submitSummary,
-                child: Text("Submit Summary"),
-              )
+                  : Column(
+                children: [
+                  ElevatedButton(
+                    onPressed: _submitSummary,
+                    child: Text("Submit Summary"),
+                  ),
+                  SizedBox(height: 10),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => GoalDetailsScreen()),
+                      );
+                    },
+                    child: Text("View Goal Details"),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
