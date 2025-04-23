@@ -2,7 +2,26 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:goal_tracker/utils/app_config.dart';
 import 'package:http/http.dart' as http;
+import 'package:googleapis/calendar/v3.dart' as calendar;
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:googleapis_auth/auth_io.dart';
 import 'follow_up_question_screen.dart';
+
+final _googleSignIn = GoogleSignIn(
+  scopes: [calendar.CalendarApi.calendarScope],
+);
+
+class GoogleAuthClient extends http.BaseClient {
+  final Map<String, String> _headers;
+  final http.Client _client = http.Client();
+
+  GoogleAuthClient(this._headers);
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    return _client.send(request..headers.addAll(_headers));
+  }
+}
 
 class GoalInputScreen extends StatefulWidget {
   @override
@@ -30,6 +49,12 @@ class _GoalInputScreenState extends State<GoalInputScreen> {
     print("📅 Days to achieve goal: $days");
     print("🕒 Time per day: $dailyTime");
 
+    await addGoalToGoogleCalendar(
+      title: "Goal: $goalText",
+      description: "Target: $days days | Daily: $dailyTime",
+      dateTime: DateTime.now().add(Duration(days: 1)),
+    );
+
     final url = Uri.parse('$baseUrl/focusmint/question-generator');
 
     try {
@@ -50,6 +75,13 @@ class _GoalInputScreenState extends State<GoalInputScreen> {
         final data = json.decode(response.body);
         final questions = List<Map<String, dynamic>>.from(data['data']['questions']);
 
+        // Add goal to Google Calendar
+        await addGoalToGoogleCalendar(
+          title: "Goal: $goalText",
+          description: "Target: $days days | Daily: $dailyTime",
+          dateTime: DateTime.now().add(Duration(days: 1)),
+        );
+
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -64,6 +96,43 @@ class _GoalInputScreenState extends State<GoalInputScreen> {
       }
     } catch (e) {
       print(e);
+    }
+  }
+
+  Future<void> addGoalToGoogleCalendar({
+    required String title,
+    required String description,
+    required DateTime dateTime,
+  }) async {
+    try {
+      final account = await _googleSignIn.signIn();
+      final authHeaders = await account?.authHeaders;
+
+      if (authHeaders == null) {
+        print('❌ Missing auth headers');
+        return;
+      }
+
+      final client = GoogleAuthClient(authHeaders);
+      final calendarApi = calendar.CalendarApi(client);
+
+      final event = calendar.Event(
+        summary: title,
+        description: description,
+        start: calendar.EventDateTime(
+          dateTime: dateTime,
+          timeZone: 'Asia/Kolkata',
+        ),
+        end: calendar.EventDateTime(
+          dateTime: dateTime.add(Duration(hours: 1)),
+          timeZone: 'Asia/Kolkata',
+        ),
+      );
+
+      dynamic response = await calendarApi.events.insert(event, "primary");
+      print('✅ Goal added to Google Calendar');
+    } catch (e) {
+      print("⚠️ Error adding event: $e");
     }
   }
 

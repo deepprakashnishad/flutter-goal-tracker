@@ -10,7 +10,7 @@ class GoalSummaryScreen extends StatefulWidget {
   const GoalSummaryScreen({
     Key? key,
     required this.summaryData,
-  }) : super(key: key); // ✅ Constructor now correct
+  }) : super(key: key);
 
   @override
   State<GoalSummaryScreen> createState() => _GoalSummaryScreenState();
@@ -60,16 +60,30 @@ class _GoalSummaryScreenState extends State<GoalSummaryScreen> {
     });
   }
 
-  Widget _buildSummaryTile(String title, String content) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          SizedBox(height: 4),
-          Text(content),
-        ],
+  Widget _buildSummaryTile(String title, String content, IconData icon, Color iconColor) {
+    return Card(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 3,
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: iconColor, size: 28),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 6),
+                  Text(content, style: TextStyle(fontSize: 14)),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -80,55 +94,79 @@ class _GoalSummaryScreenState extends State<GoalSummaryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("Goal Summary"),
+        title: Text("📝 Goal Summary"),
+        backgroundColor: Colors.teal,
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildSummaryTile("🎯 Goal", summary["goal"] ?? ""),
-              _buildSummaryTile("📚 Context", summary["context"] ?? ""),
-              _buildSummaryTile("🚧 Constraints", summary["constraints"] ?? ""),
-              _buildSummaryTile("💡 Preferences", summary["preferences"] ?? ""),
-              _buildSummaryTile("🔥 Motivation", summary["motivation"] ?? ""),
+        child: Container(
+          color: Colors.grey[100],
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSummaryTile("Goal", summary["goal"] ?? "", Icons.flag, Colors.teal),
+                _buildSummaryTile("Context", summary["context"] ?? "", Icons.info_outline, Colors.indigo),
+                _buildSummaryTile("Constraints", summary["constraints"] ?? "", Icons.warning_amber_outlined, Colors.deepOrange),
+                _buildSummaryTile("Preferences", summary["preferences"] ?? "", Icons.settings, Colors.deepPurple),
+                _buildSummaryTile("Motivation", summary["motivation"] ?? "", Icons.local_fire_department, Colors.redAccent),
 
-              SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-              Text("Add Additional Info:", style: TextStyle(fontWeight: FontWeight.bold)),
-              SizedBox(height: 8),
-              TextField(
-                controller: _additionalInfoController,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(),
-                  hintText: "Type any extra info here...",
+                Text("Add Additional Info:", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _additionalInfoController,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    hintText: "Type any extra info here...",
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: EdgeInsets.all(16),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
-              ),
 
-              SizedBox(height: 20),
-              _isSubmitting
-                  ? Center(child: CircularProgressIndicator())
-                  : Column(
-                children: [
-                  ElevatedButton(
-                    onPressed: _submitSummary,
-                    child: Text("Submit Summary"),
-                  ),
-                  SizedBox(height: 10),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => GoalDetailsScreen()),
-                      );
-                    },
-                    child: Text("View Goal Details"),
-                  ),
-                ],
-              ),
-            ],
+                const SizedBox(height: 20),
+
+                _isSubmitting
+                    ? Center(child: CircularProgressIndicator())
+                    : Column(
+                  children: [
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: Size(double.infinity, 50),
+                        backgroundColor: Color(0xFFFFF5E1), // Beach sand tone
+                        foregroundColor: Colors.brown[800], // Text & icon color
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: _submitSummary,
+                      icon: Icon(Icons.send),
+                      label: Text("Submit Summary"),
+                    ),
+
+                    const SizedBox(height: 10),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: Size(double.infinity, 50),
+                        backgroundColor: Colors.lightBlueAccent[100],
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => GoalDetailsScreen()),
+                        );
+                      },
+                      icon: Icon(Icons.visibility),
+                      label: Text("View Goal Details"),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

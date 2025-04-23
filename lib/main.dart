@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:goal_tracker/splash_screen.dart';
 import 'goal_input_screen.dart';
-import 'goal_summary_screen.dart';
-import 'goal_task_screen.dart'; // ✅ import the new screen
-import'package:goal_tracker/GoalDetailsScreen.dart';
+
 void main() {
-  runApp(GoalTrackerApp());
-}
+    runApp(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: SplashScreen(),
+    ));
+  }
 
 class GoalTrackerApp extends StatelessWidget {
   @override
@@ -14,6 +16,7 @@ class GoalTrackerApp extends StatelessWidget {
       title: 'AI Goal Tracker',
       theme: ThemeData(
         primarySwatch: Colors.teal,
+        visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
       home: HomeScreen(),
     );
@@ -31,21 +34,68 @@ class HomeScreen extends StatelessWidget {
       "motivation": "Passion for the sport and desire to excel at a professional level"
     }
   };
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('AI Goal Tracker'),
+        title: Text(
+          'AI Goal Tracker',
+          style: TextStyle(color: Colors.white), // Set header text color to white
+        ),
+        backgroundColor: Colors.teal.shade600,
       ),
-      body: Center(
-        child: ElevatedButton(
-          child: Text('Start Planning Your Goal'),
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => GoalInputScreen())
-            );
-          },
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.teal.shade100, Colors.teal.shade300],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'Welcome to Goal Tracker!',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 20),
+              Text(
+                'Start planning your goals and achieve them step by step.',
+                style: TextStyle(
+                  fontSize: 18,
+                  color: Colors.black87,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 40),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors. white,
+                  padding: EdgeInsets.symmetric(horizontal: 50, vertical: 15),
+                  textStyle: TextStyle(fontSize: 16),
+                ),
+                child: Text(
+                  'Start Planning Your Goal',
+                  style: TextStyle(color: Colors.black), // Set text color to white
+                ),
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => GoalInputScreen())
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

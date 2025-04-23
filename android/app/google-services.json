@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "769896398353",
+    "project_id": "good-act",
+    "storage_bucket": "good-act.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:769896398353:android:6883fc31446a4d76927bb0",
+        "android_client_info": {
+          "package_name": "com.goodact.focusmint1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBWZyPH789ODQn9gCbbb2G6uI6GY6sN58"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
