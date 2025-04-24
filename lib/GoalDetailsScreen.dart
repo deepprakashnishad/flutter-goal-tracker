@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:goal_tracker/components/gradient_appbar.dart';
+import 'package:goal_tracker/components/gradient_scaffold.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/calendar/v3.dart' as calendar;
 import 'package:http/http.dart' as http;
@@ -20,117 +22,42 @@ class GoogleAuthClient extends http.BaseClient {
 }
 
 class GoalDetailsScreen extends StatefulWidget {
+  final Map<String, dynamic> goalData;
+
+  const GoalDetailsScreen({
+    Key? key,
+    required this.goalData,
+  }) : super(key: key);
+
   @override
   _GoalDetailsScreenState createState() => _GoalDetailsScreenState();
 }
 
 class _GoalDetailsScreenState extends State<GoalDetailsScreen> {
-  final Map<String, dynamic> goalData = {
-    "goal": "To become a professional badminton player",
-    "timeframe": "Not specified",
-    "subgoals": [
-      {
-        "title": "Improve Badminton Skills",
-        "priority": "High",
-        "tasks": [
-          {
-            "title": "Attend Professional Coaching",
-            "estimated_time_hrs": 30,
-            "priority": "High",
-            "dependencies": [],
-            "skills_required": ["Badminton skills"],
-            "tags": ["Training"],
-            "subtasks": [
-              {
-                "title": "Practice Footwork Drills",
-                "estimated_time_hrs": 10,
-                "priority": "High",
-                "dependencies": ["Attend Professional Coaching"],
-                "skills_required": ["Footwork techniques"],
-                "tags": ["Training"]
-              },
-              {
-                "title": "Improve Smash Technique",
-                "estimated_time_hrs": 8,
-                "priority": "Medium",
-                "dependencies": ["Attend Professional Coaching"],
-                "skills_required": ["Smash technique"],
-                "tags": ["Training"]
-              },
-              {
-                "title": "Enhance Serve Accuracy",
-                "estimated_time_hrs": 6,
-                "priority": "Medium",
-                "dependencies": ["Attend Professional Coaching"],
-                "skills_required": ["Serve accuracy"],
-                "tags": ["Training"]
-              }
-            ]
-          },
-          {
-            "title": "Participate in Tournaments",
-            "estimated_time_hrs": 20,
-            "priority": "Medium",
-            "dependencies": ["Improve Badminton Skills"],
-            "skills_required": ["Match experience"],
-            "tags": ["Competition"],
-            "subtasks": [
-              {
-                "title": "Register for Local Tournament",
-                "estimated_time_hrs": 2,
-                "priority": "High",
-                "dependencies": [],
-                "skills_required": ["Tournament registration"],
-                "tags": ["Competition"]
-              },
-              {
-                "title": "Analyze Tournament Matches",
-                "estimated_time_hrs": 8,
-                "priority": "Medium",
-                "dependencies": ["Register for Local Tournament"],
-                "skills_required": ["Match analysis"],
-                "tags": ["Competition"]
-              },
-              {
-                "title": "Seek Feedback from Coaches",
-                "estimated_time_hrs": 6,
-                "priority": "High",
-                "dependencies": ["Analyze Tournament Matches"],
-                "skills_required": ["Feedback evaluation"],
-                "tags": ["Training"]
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  };
-
   String? _selectedTask;
   DateTime? _selectedDate;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text("Goal Overview"),
-        backgroundColor: Colors.deepPurple,
+    return GradientScaffold(
+      appBar: GradientAppBar(
+        title: "Goal Overview",
       ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
         child: ListView(
           children: [
             Text(
-              goalData["goal"],
+              widget.goalData["goal"],
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
             Text(
-              "Timeframe: ${goalData["timeframe"]}",
+              "Timeframe: ${widget.goalData["timeframe"]}",
               style: TextStyle(fontSize: 16, color: Colors.grey[700]),
             ),
             const SizedBox(height: 20),
-            ..._buildSubGoals(goalData["subgoals"]),
+            ..._buildSubGoals(widget.goalData["subgoals"]),
             if (_selectedTask != null && _selectedTask!.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 20.0),

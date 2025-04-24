@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:goal_tracker/components/gradient_appbar.dart';
+import 'package:goal_tracker/components/gradient_scaffold.dart';
 import 'package:goal_tracker/utils/app_config.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -122,61 +124,67 @@ class _FollowUpQuestionScreenState extends State<FollowUpQuestionScreen> {
     final current = widget.questions[currentQuestionIndex];
     final options = List<String>.from(current['options']);
 
-    return Scaffold(
-      appBar: AppBar(title: Text('Answer AI Questions')),
-      body: isSubmitting
-          ? Center(child: CircularProgressIndicator())
-          : Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "🎯 Goal: ${widget.goalText}",
-              style: TextStyle(fontSize: 16, color: Colors.grey[600]),
-            ),
-            SizedBox(height: 20),
-            Text(
-              current['question'],
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 20),
+    return GradientScaffold(
+      appBar: GradientAppBar(title: 'Answer AI Questions'),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return isSubmitting
+                ? Center(child: CircularProgressIndicator())
+                : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "🎯 Goal: ${widget.goalText}",
+                    style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+                  ),
+                  SizedBox(height: 20),
+                  Text(
+                    current['question'],
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 20),
 
-            ...options.map((option) {
-              return RadioListTile<String>(
-                title: Text(option),
-                value: option,
-                groupValue: selectedOption,
-                onChanged: (val) {
-                  setState(() {
-                    selectedOption = val;
-                    if (val != 'Custom') customController.clear();
-                  });
-                },
-              );
-            }).toList(),
+                  ...options.map((option) {
+                    return RadioListTile<String>(
+                      title: Text(option),
+                      value: option,
+                      groupValue: selectedOption,
+                      onChanged: (val) {
+                        setState(() {
+                          selectedOption = val;
+                          if (val != 'Custom') customController.clear();
+                        });
+                      },
+                    );
+                  }).toList(),
 
-            if (selectedOption == 'Custom') ...[
-              TextField(
-                controller: customController,
-                decoration: InputDecoration(
-                  hintText: 'Type your custom answer...',
-                  border: OutlineInputBorder(),
-                ),
+                  if (selectedOption == 'Custom') ...[
+                    TextField(
+                      controller: customController,
+                      decoration: InputDecoration(
+                        hintText: 'Type your custom answer...',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    SizedBox(height: 10),
+                  ],
+
+                  SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: _nextQuestion,
+                    child: Text(currentQuestionIndex == widget.questions.length - 1
+                        ? 'Submit'
+                        : 'Next'),
+                  ),
+                ],
               ),
-              SizedBox(height: 10),
-            ],
-
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _nextQuestion,
-              child: Text(currentQuestionIndex == widget.questions.length - 1
-                  ? 'Submit'
-                  : 'Next'),
-            ),
-          ],
+            );
+          },
         ),
-      ),
+      )
     );
   }
 }

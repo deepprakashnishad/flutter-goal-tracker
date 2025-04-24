@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:goal_tracker/components/gradient_appbar.dart';
+import 'package:goal_tracker/components/gradient_scaffold.dart';
 import 'package:intl/intl.dart';
 
 class GoalTaskScreen extends StatefulWidget {
@@ -96,9 +98,9 @@ class _GoalTaskScreenState extends State<GoalTaskScreen> {
   Widget build(BuildContext context) {
     final dateFormatter = DateFormat('dd MMM yyyy');
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text("🎯 Goal & Tasks"),
+    return GradientScaffold(
+      appBar: GradientAppBar(
+        title: "🎯 Goal & Tasks",
       ),
       body: Padding(
         padding: EdgeInsets.all(16),

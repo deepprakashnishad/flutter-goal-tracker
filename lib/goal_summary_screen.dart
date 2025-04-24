@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:goal_tracker/components/gradient_appbar.dart';
+import 'package:goal_tracker/components/gradient_scaffold.dart';
 import 'package:goal_tracker/utils/app_config.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -40,8 +42,14 @@ class _GoalSummaryScreenState extends State<GoalSummaryScreen> {
       );
 
       if (response.statusCode == 200) {
+        final data = json.decode(response.body);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text("✅ Summary submitted successfully!")),
+        );
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => GoalDetailsScreen(goalData: data['subtasks'])),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -92,14 +100,12 @@ class _GoalSummaryScreenState extends State<GoalSummaryScreen> {
   Widget build(BuildContext context) {
     final summary = widget.summaryData;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text("📝 Goal Summary"),
-        backgroundColor: Colors.teal,
+    return GradientScaffold(
+      appBar: GradientAppBar(
+        title: "📝 Goal Summary",
       ),
       body: SafeArea(
         child: Container(
-          color: Colors.grey[100],
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
             child: Column(
@@ -138,8 +144,6 @@ class _GoalSummaryScreenState extends State<GoalSummaryScreen> {
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         minimumSize: Size(double.infinity, 50),
-                        backgroundColor: Color(0xFFFFF5E1), // Beach sand tone
-                        foregroundColor: Colors.brown[800], // Text & icon color
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       onPressed: _submitSummary,
@@ -147,22 +151,6 @@ class _GoalSummaryScreenState extends State<GoalSummaryScreen> {
                       label: Text("Submit Summary"),
                     ),
 
-                    const SizedBox(height: 10),
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: Size(double.infinity, 50),
-                        backgroundColor: Colors.lightBlueAccent[100],
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => GoalDetailsScreen()),
-                        );
-                      },
-                      icon: Icon(Icons.visibility),
-                      label: Text("View Goal Details"),
-                    ),
                   ],
                 ),
               ],
